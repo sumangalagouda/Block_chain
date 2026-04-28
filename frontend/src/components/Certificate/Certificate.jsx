@@ -24,7 +24,8 @@ const Certificate = ({
 }) => {
   const handleCertificateAddBlockchain = async (certificateId) => {
     if (typeof window.ethereum === "undefined") {
-      console.error("Please install MetaMask.");
+      // provide visible feedback if MetaMask is not installed
+      alert("MetaMask not detected. Please install MetaMask to add certificate to blockchain.");
       return;
     }
 

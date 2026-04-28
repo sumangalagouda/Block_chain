@@ -6,6 +6,7 @@ from app.models import storage
 from app.api.v1.views import app_views
 from app.models.user import User
 from flask import abort, jsonify, make_response, request
+from sqlalchemy.exc import IntegrityError
 
 
 @app_views.route('/users', methods=['GET'], strict_slashes=False)
@@ -64,8 +65,16 @@ def post_user():
     if not data['password']:
         abort(400, description="Missing password")
 
+    # prevent duplicate email insertion
+    existing = storage.get_email(User, data['email'])
+    if existing:
+        abort(409, description="Email already exists")
+
     instance = User(**data)
-    instance.save()
+    try:
+        instance.save()
+    except IntegrityError:
+        abort(409, description="Email already exists")
     return make_response(jsonify(instance.to_dict()), 201)
 
 

@@ -31,22 +31,20 @@ function PDFDataExtractor({ pdfData, setCertificateUploadData }) {
   };
 
   useEffect(() => {
-    setName(pdfData.name);
-    setEmail(pdfData.email);
-    setSchoolId(
-      schoolSearchInputData ? schoolSearchInputData?.id : pdfData.school_id
-    );
+    setName(pdfData?.name || "");
+    setEmail(pdfData?.email || "");
+    setSchoolId(schoolSearchInputData ? schoolSearchInputData?.id : pdfData?.school_id || "");
     setSchool(
       schoolSearchInputData
         ? schoolSearchInputData?.school_name
-        : pdfData.school
+        : pdfData?.school || ""
     );
-    setSchoolMajor(pdfData.school_major);
-    setSchoolDepartment(pdfData.school_department);
+    setSchoolMajor(pdfData?.school_major || "");
+    setSchoolDepartment(pdfData?.school_department || "");
     setSchoolLocation(
       schoolSearchInputData
         ? schoolSearchInputData.school_location
-        : pdfData.school_location
+        : pdfData?.school_location || ""
     );
     handleSchoolData();
   }, [pdfData, schoolSearchInputData]);
@@ -97,40 +95,35 @@ function PDFDataExtractor({ pdfData, setCertificateUploadData }) {
   };
 
   const handleCertificateSubmit = () => {
+    const defaultDate = new Date().toISOString().split("T")[0];
+    const payload = {
+      ...data,
+      completion_data: data.completion_data || defaultDate,
+    };
+
     if (
-      !data.student_name ||
-      !data.student_email ||
-      !data.school_name ||
-      !data.school_major ||
-      !data.school_department ||
-      !data.school_location ||
-      !data.school_id ||
-      !data.completion_data
+      !payload.student_name ||
+      !payload.student_email ||
+      !payload.school_name ||
+      !payload.school_major ||
+      !payload.school_department ||
+      !payload.school_location ||
+      !payload.school_id
     ) {
-      setSignUpMessage("Please fill out all fields.");
+      setSignUpMessage("Please fill out all required fields.");
       return;
     }
-    if (userRole === "school") {
-      api
-        .post(`/users/${studentId}/certificates`, data)
-        .then((response) => {
-          setCertificateUploadData(response.data);
-          console.log(response.data);
-        })
-        .catch((error) => {
-          console.log(error);
-        });
-    } else {
-      api
-        .post(`/users/${userId}/certificates`, data)
-        .then((response) => {
-          setCertificateUploadData(response.data);
-          console.log(response.data);
-        })
-        .catch((error) => {
-          console.log(error);
-        });
-    }
+
+    const targetUserId = userRole === "school" ? studentId || userId : userId;
+    api
+      .post(`/users/${targetUserId}/certificates`, payload)
+      .then((response) => {
+        setCertificateUploadData(response.data);
+        console.log(response.data);
+      })
+      .catch((error) => {
+        console.error("Certificate submit error:", error);
+      });
   };
 
   return (

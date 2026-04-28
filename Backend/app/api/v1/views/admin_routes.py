@@ -31,6 +31,9 @@ def admin_login():
     if not admin:
         return jsonify({'message': 'Invalid email or password'}), 401
 
+    # Get SECRET_KEY with fallback for dev/test
+    secret_key = os.environ.get('SECRET_KEY') or 'dev-secret-key-change-in-production'
+
     if admin:
         if admin.check_password(password):
             # If the password is valid, generate an authentication token
@@ -46,7 +49,7 @@ def admin_login():
                     'exp': exp_timestamp,
                     'role': admin.role,
                 },
-                    os.environ['SECRET_KEY']
+                    secret_key
                 )
                 return jsonify({'token': token})
             except Exception as e:

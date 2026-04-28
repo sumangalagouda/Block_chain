@@ -32,8 +32,16 @@ export default function SignInAdmin({ authenticated, setToken, userRole }) {
         setToken(localStorage.getItem("appCertificate"));
       })
       .catch((error) => {
-        console.log(error);
-        setSignUpMessage("An error occurred while connecting th the server");
+        console.error("AdminSignIn error:", error);
+        if (error.response?.status === 401) {
+          setSignUpMessage("Invalid email or password");
+        } else if (error.response?.data?.message) {
+          setSignUpMessage(error.response.data.message);
+        } else if (error.request) {
+          setSignUpMessage("Server not responding - check connection");
+        } else {
+          setSignUpMessage("Error: " + error.message);
+        }
       });
   };
 

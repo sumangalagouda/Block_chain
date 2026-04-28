@@ -3,7 +3,7 @@ import "./Search.css";
 import { FcLibrary, FcGlobe, FcGraduationCap } from "react-icons/fc";
 import { AuthContext } from "../../CustomHooks/Context/AuthProvider";
 import api from "../../api/api";
-import { MenuItemUnstyled } from "@mui/base";
+
 
 const Search = ({
   data,

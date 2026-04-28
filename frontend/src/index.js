@@ -1,16 +1,47 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import "./index.css";
-import App from "./App";
+import App, { UserPageWrapper, SchoolWrapper, AdminWrapper } from "./App";
 import { AuthProvider } from "./CustomHooks/Context/AuthProvider";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import {
+  createBrowserRouter,
+  RouterProvider,
+  Navigate,
+} from "react-router-dom";
+import Signup from "./pages/SignUp/SignUp";
+import VerifyCertificate from "./pages/VerifyCertificate/VerifyCertificate";
+import SignUpSchoolPage from "./pages/SignUpSchoolPage/SignUpSchoolPage";
+import AdminSignup from "./pages/AdminSignup/AdminSignup";
+
+const router = createBrowserRouter(
+  [
+    {
+      path: "/",
+      element: <App />,
+      children: [
+        { path: "/", element: <Signup /> },
+        { path: "/verify", element: <VerifyCertificate /> },
+        { path: "/school/signup", element: <SignUpSchoolPage /> },
+        { path: "/admin/signup", element: <AdminSignup /> },
+        { path: "/user/dashboard", element: <UserPageWrapper /> },
+        { path: "/school/dashboard", element: <SchoolWrapper /> },
+        { path: "/admin/dashboard", element: <AdminWrapper /> },
+        { path: "*", element: <Navigate to="/" /> },
+      ],
+    },
+  ],
+  {
+    // Opt into v7 future flags to silence warnings
+    future: { v7_startTransition: true, v7_relativeSplatPath: true },
+  }
+);
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(
   <React.StrictMode>
-      <AuthProvider>
-        <App />
-      </AuthProvider>
+    <AuthProvider>
+      <RouterProvider router={router} />
+    </AuthProvider>
   </React.StrictMode>
 );
 

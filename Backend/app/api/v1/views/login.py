@@ -32,6 +32,9 @@ def login():
     if not user and not school:
         return jsonify({'message': 'Invalid password and name'}), 401
 
+    # Get SECRET_KEY with fallback for dev/test
+    secret_key = os.environ.get('SECRET_KEY') or 'dev-secret-key-change-in-production'
+
     if user:
         if user.check_password(password):
             # If the password is valid, generate an authentication token
@@ -46,7 +49,7 @@ def login():
                     'exp': exp_timestamp,
                     'role': user.role,
                 },
-                    os.environ['SECRET_KEY']
+                    secret_key
                 )
                 return jsonify({'token': token})
             except Exception as e:
@@ -68,7 +71,7 @@ def login():
                     'exp': exp_timestamp,
                     'role': school.role,
                 },
-                    os.environ['SECRET_KEY']
+                    secret_key
                 )
                 return jsonify({'token': token})
             except Exception as e:

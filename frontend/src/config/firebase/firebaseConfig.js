@@ -6,15 +6,16 @@ import { getStorage } from "firebase/storage";
 
 // Your web app's Firebase configuration
 const firebaseConfig = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: "",
+  apiKey: "AIzaSyA4pP3OSFI0r9SrASz4CbRjlYnqZ8xDwlg",
+  authDomain: "block-chain-c5ea2.firebaseapp.com",
+  projectId: "block-chain-c5ea2",
+  storageBucket: "block-chain-c5ea2.firebasestorage.app",
+  messagingSenderId: "1016443258870",
+  appId: "1:1016443258870:web:e874ed93157928897369d7",
 };
 
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
 const storage = getStorage(app);
+export { firebaseConfig };
 export default storage;

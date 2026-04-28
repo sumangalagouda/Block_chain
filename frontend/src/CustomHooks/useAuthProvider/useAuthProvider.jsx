@@ -4,17 +4,17 @@ import jwtDecode from "jwt-decode";
 function useAuthenticator() {
   const getToken = () => {
     const tokenString = localStorage.getItem("appCertificate");
-    // const userToken = JSON.parse(tokenString);
+    if (!tokenString || tokenString === "null") return null;
     return tokenString;
   };
 
   const decodeToken = (token) => {
+    if (!token) return null;
     try {
-      const decode = jwtDecode(token);
-      return decode;
+      return jwtDecode(token);
     } catch (error) {
       console.error("Error decoding token:", error);
-      return;
+      return null;
     }
   };
 
@@ -24,55 +24,35 @@ function useAuthenticator() {
   };
 
   const [token, setToken] = useState(getToken());
-  const [decode, setDecode] = useState(decodeToken(token));
-  const [authenticated, setAuthenticated] = useState(checkExp(decode?.exp));
-  const [firstName, setFirstName] = useState(decode?.first_name);
-  const [lastName, setLastName] = useState(decode?.last_name);
-  const [userId, setUserId] = useState(decode?.user_id);
-  const [userEmail, setUserEmail] = useState(decode?.user_email);
-  const [userRole, setUserRole] = useState(decode?.role);
+  const [decode, setDecode] = useState(() => decodeToken(token));
+  const [authenticated, setAuthenticated] = useState(() => checkExp(decode?.exp));
+  const [firstName, setFirstName] = useState(() => decode?.first_name || "");
+  const [lastName, setLastName] = useState(() => decode?.last_name || "");
+  const [userId, setUserId] = useState(() => decode?.user_id || "");
+  const [userEmail, setUserEmail] = useState(() => decode?.user_email || "");
+  const [userRole, setUserRole] = useState(() => decode?.role || "");
 
   useEffect(() => {
-    setToken(getToken());
-    setDecode(decodeToken(token));
-    if (token) {
-      if (checkExp(decode?.exp)) {
-        if (decode?.role !== "school") {
-          setAuthenticated(true);
-          setFirstName(decode?.first_name);
-          setLastName(decode?.last_name);
-          setUserId(decode?.user_id);
-          setUserEmail(decode?.user_email);
-          setUserRole(decode?.role);
-        } else {
-          setAuthenticated(true);
-          setFirstName(decode?.first_name);
-          setUserEmail(decode?.user_email);
-          setUserRole(decode?.role);
-          setUserId(decode?.user_id);
-        }
-      } else {
-        setAuthenticated(false);
-        setFirstName(null);
-        setLastName(null);
-      }
+    const current = getToken();
+    setToken(current);
+    const d = decodeToken(current);
+    setDecode(d);
+    if (d && checkExp(d.exp)) {
+      setAuthenticated(true);
+      setFirstName(d.first_name || "");
+      setLastName(d.last_name || "");
+      setUserId(d.user_id || "");
+      setUserEmail(d.user_email || "");
+      setUserRole(d.role || "");
     } else {
       setAuthenticated(false);
       setFirstName("");
       setLastName("");
       setUserId("");
       setUserEmail("");
+      setUserRole("");
     }
-  }, [
-    token,
-    authenticated,
-    firstName,
-    lastName,
-    userId,
-    userRole,
-    setAuthenticated,
-    setToken,
-  ]);
+  }, [token]);
   return {
     token,
     authenticated,

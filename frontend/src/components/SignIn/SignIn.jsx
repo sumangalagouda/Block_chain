@@ -38,7 +38,16 @@ export default function SignIn({ authenticated, setToken, token }) {
         navigate("/user/dashboard");
       })
       .catch((error) => {
-        setSignUpMessage("An error occurred while connecting th the server");
+        console.error("SignIn error:", error);
+        if (error.response?.status === 401) {
+          setSignUpMessage("Invalid email or password");
+        } else if (error.response?.data?.message) {
+          setSignUpMessage(error.response.data.message);
+        } else if (error.request) {
+          setSignUpMessage("Server not responding - check connection");
+        } else {
+          setSignUpMessage("Error: " + error.message);
+        }
       })
       .finally(() => {
         setIsLoading(false); // set isLoading state back to false after API call is finished

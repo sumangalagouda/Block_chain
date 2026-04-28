@@ -1,23 +1,16 @@
 import React, { useState } from "react";
-import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
-import storage from "../../config/firebase/firebaseConfig";
 import PDFDataExtractor from "../PDFDataExtractor/PDFDataExtractor";
 import api from "../../api/api.jsx";
 import ErrorPopUp from "../MessagePopUp/MessagePopUp";
 import Certificate from "../Certificate/Certificate";
 
-export default function UploadFile({ userId, firstName, lastName, userRole }) {
+export default function UploadFile({ userRole }) {
   const [file, setFile] = useState(null);
   const [dragging, setDragging] = useState(false);
-  const [downloadURL, setDownloadURL] = useState(null);
   const [pdfData, setPdfData] = useState({});
   const [error, setError] = useState(false);
   const [certificateUploadData, setCertificateUploadData] = useState(null);
   const [verificationRequested, setVerificationRequested] = useState(false);
-
-  const data = {
-    pdfURL: downloadURL,
-  };
 
   const handleDragEnter = (e) => {
     e.preventDefault();
@@ -47,30 +40,27 @@ export default function UploadFile({ userId, firstName, lastName, userRole }) {
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!file) {
+      setError("Please select a PDF file first");
       return;
     }
-    const storageRef = ref(
-      storage,
-      `${firstName + lastName + "-" + userId}/${"certificate"}/${file.name}`
-    );
-    uploadBytes(storageRef, file)
-      .then(() => getDownloadURL(storageRef))
-      .then((downloadURL) => {
-        setDownloadURL(downloadURL);
+    const formData = new FormData();
+    formData.append("file", file);
+
+    api
+      .post("/pdf-data", formData, {
+        headers: { "Content-Type": "multipart/form-data" },
       })
-      .then(() => {
-        if (downloadURL) {
-          api
-            .post("/pdf-data", data)
-            .then((response) => {
-              setPdfData(response.data);
-            })
-            .catch((error) => {
-              setError("OOPS! a network error occurred");
-            });
-        }
+      .then((response) => {
+        if (response && response.data) setPdfData(response.data);
       })
-      .catch((error) => setError("OOPS! a network error occurred"));
+      .catch((error) => {
+        console.error("Upload or PDF parsing error:", error);
+        const message =
+          error?.response?.data?.description ||
+          error?.response?.data?.error ||
+          "Failed to upload/parse PDF";
+        setError(message);
+      });
   };
 
   const handleRequestVerification = (certificateId) => {

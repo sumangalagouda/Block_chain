@@ -13,20 +13,37 @@ from app.models.certificate_request_verification import VerifyCertificate
 from app.api.v1.views import app_views
 from app.api.v1.views.utilities.encode import generate_keccak256_hash
 from eth_abi import decode
-    
+
 # Initialize Flask app and Web3 provider
-with open('/home/queens/Blockchain-Certificate-Verification-System/Backend/contracts/artifacts/contracts/Certificate.sol/CertificateVerifier.json') as f:
-    certificate_json = json.load(f)
-
-contract_abi = certificate_json['abi']
-bytecode = certificate_json['bytecode']
-
+contract = None
 w3 = Web3(Web3.HTTPProvider('http://localhost:8545'))
 contract_address = "0x5FbDB2315678afecb367f032d93F642f64180aa3"
-contract = w3.eth.contract(
-    address=contract_address,
-    abi=contract_abi,
-    bytecode=bytecode)
+
+artifact_path = os.path.join(
+    os.path.dirname(__file__),
+    "..", "..", "..", "..", "..",
+    "contracts", "artifacts", "contracts", "Certificate.sol", "CertificateVerifier.json"
+)
+artifact_path = os.path.abspath(artifact_path)
+
+if os.path.exists(artifact_path):
+    with open(artifact_path, encoding="utf-8") as f:
+        certificate_json = json.load(f)
+
+    contract_abi = certificate_json['abi']
+    bytecode = certificate_json['bytecode']
+    contract = w3.eth.contract(
+        address=contract_address,
+        abi=contract_abi,
+        bytecode=bytecode)
+
+
+def ensure_contract_ready():
+    """Abort request if contract artifacts are unavailable."""
+    if contract is None:
+        abort(500, description=(
+            "Contract artifact not found. Build/deploy contracts in Backend/contracts first."
+        ))
 
 # Flask routes
 
@@ -36,6 +53,7 @@ def add_contract_certificate(certificate_id):
     """
     Add new certificate to contract
     """
+    ensure_contract_ready()
     try:
         # Get the certificate data from the request body
         if not request.get_json():
@@ -107,6 +125,7 @@ def get_contract_certificate(certificate_hash):
     """
     Get a certificate from the contract
     """
+    ensure_contract_ready()
     try:
         # Get certificate data from contract function
         certificate_info = contract.functions.getCertificateInfo(
@@ -134,6 +153,7 @@ def verify_contract_certificate(certificate_hash):
     """
     Verify a certificate
     """
+    ensure_contract_ready()
     try:
         data = request.get_json()
         # account = w3.eth.accounts[0]

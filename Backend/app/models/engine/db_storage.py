@@ -35,11 +35,16 @@ class DBstorage:
         BCV_MYSQL_HOST = getenv('BCV_MYSQL_HOST')
         BCV_MYSQL_DB = getenv('BCV_MYSQL_DB')
         BCV_ENV = getenv('BCV_ENV')
-        self.__engine = create_engine('mysql+mysqldb://{}:{}@{}/{}'.
-                                      format(BCV_MYSQL_USER,
-                                             BCV_MYSQL_PWD,
-                                             BCV_MYSQL_HOST,
-                                             BCV_MYSQL_DB))
+        # If MySQL env vars are not provided, fall back to a local sqlite file for dev/test
+        if not (BCV_MYSQL_USER and BCV_MYSQL_PWD and BCV_MYSQL_HOST and BCV_MYSQL_DB):
+            sqlite_path = getenv('BCV_SQLITE_PATH') or 'bcv_dev.db'
+            self.__engine = create_engine(f'sqlite:///{sqlite_path}', connect_args={"check_same_thread": False})
+        else:
+            self.__engine = create_engine('mysql+mysqldb://{}:{}@{}/{}'.
+                                          format(BCV_MYSQL_USER,
+                                                 BCV_MYSQL_PWD,
+                                                 BCV_MYSQL_HOST,
+                                                 BCV_MYSQL_DB))
 
         if BCV_ENV == "test":
             Base.metadata.drop_all(self.__engine)

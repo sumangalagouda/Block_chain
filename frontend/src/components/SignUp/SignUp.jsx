@@ -34,10 +34,24 @@ export default function SignUpInput() {
         }
       })
       .catch((error) => {
-        if (error.request.status === 500) {
-          setSignUpMessage(`Error occurred while connecting to the server`);
+        console.error("SignUp error:", error);
+        if (error.response) {
+          // Server responded with error status
+          if (error.response.status === 409) {
+            setSignUpMessage("Email already exists");
+          } else if (error.response.status >= 500) {
+            setSignUpMessage("Server error - please try again later");
+          } else if (error.response.data?.description) {
+            setSignUpMessage(error.response.data.description);
+          } else {
+            setSignUpMessage("Ensure you input correct details");
+          }
+        } else if (error.request) {
+          // Request sent but no response
+          setSignUpMessage("No response from server - check connection");
         } else {
-          setSignUpMessage(`Ensure you input correct details`);
+          // Error in request setup
+          setSignUpMessage("Error: " + error.message);
         }
       });
   };
